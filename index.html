@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Haris Issah Tiyumtaba</title>
+  <meta name="description" content="Computer science student at Ashesi University. I build things, from logic gates to live web apps.">
+  <meta property="og:title" content="Haris Issah Tiyumtaba">
+  <meta property="og:description" content="I build things, from logic gates to live web apps.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#work">Skip to work</a>
+
+  <header class="top">
+    <a class="name" href="#top">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+        <rect width="24" height="24" rx="5" fill="#0d0f10"/>
+        <path d="M8 6v5M8 13v5M16 6v5M16 13v5M9.5 12h5" stroke="#ff4a3d" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      Haris Issah Tiyumtaba
+    </a>
+    <nav aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="intro">
+        <h1>I build things, from logic gates to live web apps</h1>
+        <p class="lead">I’m Haris, a third-year computer science student at Ashesi University in Ghana. So far I’ve worked on an AI assistant for job seekers, a blockchain land register, and a model that flags companies at risk of bankruptcy.</p>
+        <div class="actions">
+          <a class="button primary" href="#work">See my work</a>
+          <a class="button" href="mailto:myharis.issah@gmail.com">Email me</a>
+        </div>
+      </div>
+
+      <div class="demo">
+        <div class="oven" id="oven" role="group" aria-label="Working microwave">
+          <div class="cavity" id="door-area">
+            <div class="inside" aria-hidden="true">
+              <div class="light"></div>
+              <svg class="bowl" viewBox="0 0 200 110">
+                <ellipse cx="100" cy="98" rx="92" ry="9" fill="#9aa3a7"/>
+                <ellipse cx="100" cy="95" rx="92" ry="9" fill="#c9d0d3"/>
+                <path d="M48 46c8-22 30-31 53-31s44 10 51 31z" fill="#c8501f"/>
+                <path d="M66 37l6-3M84 27l6 2M103 24l6-2M121 31l6 3M96 37l6 2M78 41l5-3M133 41l5 2M112 40l6-2" stroke="#ee8a4a" stroke-width="3" stroke-linecap="round"/>
+                <path d="M36 45h128c0 27-20 46-42 49H78c-22-3-42-22-42-49z" fill="#f3f5f5"/>
+                <path d="M164 45c0 27-20 46-42 49h-14c22-6 36-24 38-49z" fill="#d5dbdd"/>
+              </svg>
+            </div>
+            <div class="door" aria-hidden="true">
+              <div class="window"></div>
+              <div class="handle"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="display" id="display" role="timer" aria-label="Time left"></div>
+            <div class="lamps" aria-hidden="true">
+              <span class="lamp" id="lamp-heat">Heat</span>
+              <span class="lamp" id="lamp-buzzer">Buzzer</span>
+            </div>
+            <div class="keys">
+              <button type="button" id="add-min">+1 min</button>
+              <button type="button" id="add-sec">+10 sec</button>
+              <button type="button" id="clear">Clear</button>
+              <button type="button" id="start" class="start">Start</button>
+              <button type="button" id="door" class="wide" aria-pressed="false">Open door</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="caption">
+          <p id="note" aria-live="polite">Press Start. This copies the microwave controller I built with a teammate from counters, flip-flops and logic gates.</p>
+          <label class="switch">
+            <input type="checkbox" id="bug" role="switch">
+            <span class="track" aria-hidden="true"></span>
+            Put our old bug back
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="work" id="work" aria-labelledby="work-title">
+      <h2 id="work-title">Work</h2>
+
+      <article class="project">
+        <div class="text">
+          <h3>Resumaide</h3>
+          <p>Add your CV and a job advert, and it writes new bullet points and a cover letter around what the employer asked for. There’s no sign-up. It costs 3 cedis per job.</p>
+          <dl>
+            <div><dt>My part</dt><dd>All of it. This is a solo project.</dd></div>
+            <div><dt>Tricky bit</dt><dd>A payment must only work once, but a customer needs another try if the writing fails. So it’s used up only when their browser has the documents.</dd></div>
+            <div><dt>Built with</dt><dd>React, Cloudflare Workers, D1, Paystack</dd></div>
+          </dl>
+          <p class="links"><a href="https://resumaide.vercel.app">Visit Resumaide</a></p>
+        </div>
+        <a class="shot" href="https://resumaide.vercel.app" tabindex="-1" aria-hidden="true">
+          <img src="images/resumaide.webp" width="1280" height="800" alt="">
+        </a>
+      </article>
+
+      <article class="project">
+        <div class="text">
+          <h3>Standing Report</h3>
+          <p>Helps investors judge how healthy a company is. Six accounting tests score it, a separate model estimates its bankruptcy risk, and the report shows where the two disagree.</p>
+          <dl>
+            <div><dt>My part</dt><dd>Team of four. I built the bankruptcy model, then deployed and redesigned my own version of the app.</dd></div>
+            <div><dt>Tricky bit</dt><dd>The live app sent the model dollars, but it had learned from millions of dollars. Nothing crashed. The scores were just wrong, and the fix was one line.</dd></div>
+            <div><dt>Built with</dt><dd>Python, Flask, scikit-learn</dd></div>
+          </dl>
+          <p class="links"><a href="https://standing-report.onrender.com">Visit Standing Report</a><a href="https://github.com/issahtiyum/AI-project-report-tool">Code</a></p>
+        </div>
+        <a class="shot" href="https://standing-report.onrender.com" tabindex="-1" aria-hidden="true">
+          <img src="images/standing-report.webp" width="1200" height="750" alt="" loading="lazy">
+        </a>
+      </article>
+
+      <article class="project">
+        <div class="text">
+          <h3>LandChain Ghana</h3>
+          <p>A class project: a record of who owns land in Ghana that can’t be quietly changed. Owners register with their Ghana Card, the Lands Commission approves, and anyone can look up a title.</p>
+          <dl>
+            <div><dt>My part</dt><dd>Team project. I built the navigation and page guards, so citizens, officers and the public each see only what they can use.</dd></div>
+            <div><dt>Tricky bit</dt><dd>A page guard only points people to the right place. The smart contract is what refuses an action, and you need both.</dd></div>
+            <div><dt>Built with</dt><dd>TypeScript, Ethereum</dd></div>
+          </dl>
+          <p class="links"><a href="https://landchain-web-production.linostdarikai.workers.dev">Visit LandChain</a><a href="https://github.com/ProjectBlockchainFall26/landchain-web">Code</a></p>
+        </div>
+        <a class="shot" href="https://landchain-web-production.linostdarikai.workers.dev" tabindex="-1" aria-hidden="true">
+          <img src="images/landchain.webp" width="1200" height="750" alt="" loading="lazy">
+        </a>
+      </article>
+
+      <div class="pair">
+        <article>
+          <h3>Digital microwave oven</h3>
+          <p>The control circuit behind the microwave at the top of this page. Set a time and it counts down, pauses when the door opens, and buzzes at zero.</p>
+          <dl>
+            <div><dt>My part</dt><dd>Team of two. I built the down counter, door safety and buzzer.</dd></div>
+            <div><dt>Tricky bit</dt><dd>01:00 jumped straight to 00:58. One signal went through an extra gate and arrived late, and the clock counted the blip as a second.</dd></div>
+            <div><dt>Built with</dt><dd>Logisim-evolution</dd></div>
+          </dl>
+          <p class="links"><a href="https://github.com/issahtiyum/digital-microwave">Circuit and notes</a></p>
+        </article>
+
+        <article>
+          <h3>E-commerce platform</h3>
+          <p>A marketplace with carts, checkout, vendor orders and delivery tracking, built for a database course.</p>
+          <dl>
+            <div><dt>My part</dt><dd>Team of four, top contributor. I wrote most of the stored procedures, API and frontend.</dd></div>
+            <div><dt>Tricky bit</dt><dd>Two people can buy the last item at the same moment. The database lets one order through and undoes the other.</dd></div>
+            <div><dt>Built with</dt><dd>MySQL, Flask, JavaScript</dd></div>
+          </dl>
+          <p class="links"><a href="https://github.com/Ewurakua419/final_project_database">Code</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+      <h2 id="about-title">About</h2>
+      <div class="about-text">
+        <p>I graduate in 2028. I like to know what’s going on underneath, so I’d rather work out why something behaves the way it does than just get it running.</p>
+        <p>Lately that means machine learning, C++ and regular algorithm practice. Away from code, I enjoy ideas about people and incentives, like Goodhart’s law and Braess’s paradox.</p>
+        <p class="links"><a href="https://github.com/issahtiyum/neetcode-submissions">NeetCode solutions</a><a href="https://github.com/issahtiyum/TensorTonic-Solutions">TensorTonic solutions</a></p>
+      </div>
+      <dl class="tools">
+        <div><dt>Languages</dt><dd>Python, JavaScript, TypeScript, Java, SQL</dd></div>
+        <div><dt>Frameworks</dt><dd>React, React Native, Flask, scikit-learn</dd></div>
+        <div><dt>Platforms</dt><dd>Cloudflare Workers, Vercel, Render</dd></div>
+      </dl>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
+      <p class="closing" id="closing">Open for collaboration</p>
+      <p class="links"><a href="mailto:myharis.issah@gmail.com">myharis.issah@gmail.com</a><a href="https://github.com/issahtiyum">GitHub</a></p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
