@@ -2,14 +2,14 @@
   color-scheme: light dark;
 
   --page: #eef0f1;
-  --raised: #f9fafa;
-  --raised-hover: #fff;
   --text: #15181a;
   --secondary: #434a4f;
   --muted: #5f676c;
   --line: rgb(21 24 26 / 0.12);
 
-  /* Strong buttons: the text colour, with this on top */
+  /* Buttons. Soft ones are a plain grey fill, strong ones use the text colour */
+  --soft: #dde1e3;
+  --soft-hover: #d1d7da;
   --strong-hover: #2d3337;
   --on-strong: #fff;
 
@@ -24,8 +24,8 @@
   --door: #e9edee;
   --handle-light: #fff;
   --handle-shade: #b9c1c5;
-  --key: #fbfcfc;
-  --key-hover: #eceff0;
+  --key: #d8dde0;
+  --key-hover: #cbd2d6;
   --feet: #23282b;
   --lamp-off: #aab2b6;
   --lamp-text: #5f676c;
@@ -45,13 +45,13 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --page: #131618;
-    --raised: #1c2023;
-    --raised-hover: #262b2f;
     --text: #eceff0;
     --secondary: #b6bec2;
     --muted: #929b9f;
     --line: rgb(236 239 240 / 0.14);
 
+    --soft: #2c3236;
+    --soft-hover: #383f44;
     --strong-hover: #fff;
     --on-strong: #15181a;
     --led-ink: #ff6a5e;
@@ -62,8 +62,8 @@
     --door: #30363a;
     --handle-light: #8b9498;
     --handle-shade: #4d555a;
-    --key: #3d4449;
-    --key-hover: #495156;
+    --key: #4b5459;
+    --key-hover: #586268;
     --feet: #08090a;
     --lamp-off: #7b858a;
     --lamp-text: #b6bec2;
@@ -92,6 +92,15 @@ a { color: inherit; }
 h1, h2, h3 { font-weight: 500; text-wrap: balance; }
 p { text-wrap: pretty; }
 img, svg { display: block; }
+
+/* The LED red. Just under fully opaque, because Safari washes out solid highlights */
+::selection {
+  background: rgb(255 74 61 / 0.99);
+  color: #15181a;
+}
+
+/* A tint on images, so a selection doesn't hide them */
+img::selection { background: rgb(255 74 61 / 0.3); }
 
 :focus-visible {
   outline: 2px solid var(--led-ink);
@@ -183,18 +192,17 @@ h1 {
 .button {
   display: inline-flex;
   align-items: center;
-  height: 48px;
-  padding-inline: 20px;
+  height: 36px;
+  padding-inline: 12px;
   border-radius: 10px;
-  background: var(--raised);
-  box-shadow: inset 0 0 0 1px var(--line);
-  font-weight: 500;
+  background: var(--soft);
   text-decoration: none;
+  cursor: default;
   transition: background-color 150ms var(--ease), transform 150ms var(--ease);
 }
-.button:hover { background: var(--raised-hover); }
+.button:hover { background: var(--soft-hover); }
 .button:active { transform: scale(0.98); }
-.button.primary { background: var(--text); box-shadow: none; color: var(--on-strong); }
+.button.primary { background: var(--text); color: var(--on-strong); }
 .button.primary:hover { background: var(--strong-hover); }
 
 /* Microwave */
@@ -232,7 +240,6 @@ h1 {
   position: relative;
   min-height: 368px;
   border-radius: 8px;
-  cursor: pointer;
   perspective: 2400px;
 }
 
@@ -345,14 +352,11 @@ h1 {
   height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--key);
-  box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgb(21 24 26 / 0.08);
   color: var(--text);
   font-family: inherit;
   font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
   transition: background-color 150ms var(--ease), transform 150ms var(--ease);
 }
 .keys button:hover { background: var(--key-hover); }
@@ -379,7 +383,6 @@ h1 {
   gap: 8px;
   flex: none;
   color: var(--text);
-  cursor: pointer;
 }
 .switch input { position: absolute; opacity: 0; }
 .track {
@@ -476,7 +479,6 @@ dt { color: var(--muted); }
   background: none;
   color: var(--secondary);
   font: inherit;
-  cursor: pointer;
   transition: color 150ms var(--ease);
 }
 .row-head button:hover { color: var(--text); }
@@ -552,7 +554,7 @@ dt { color: var(--muted); }
 
 /* Closing line: letters come in from both ends and meet in the middle */
 .closing {
-  margin-top: 32px;
+  text-align: center;
   font-size: 9.4cqi;
   font-weight: 500;
   line-height: 1.24;
@@ -573,7 +575,35 @@ dt { color: var(--muted); }
     color 500ms var(--ease) calc(var(--wait) + 450ms);
 }
 
-.contact .links { font-size: 18px; }
+/* Email and GitHub. The icon turns LED red and its label gets an underline */
+.reach { display: flex; justify-content: center; gap: 32px; margin-top: 32px; }
+.reach a {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--secondary);
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+  cursor: default;
+  transition: color 300ms var(--ease);
+}
+.reach a::before { content: ""; position: absolute; inset: -8px; } /* easier to tap */
+.reach svg { width: 32px; height: 32px; fill: var(--text); transition: fill 300ms var(--ease); }
+.tag { position: relative; }
+.tag::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 1px;
+  background: var(--led);
+  transform: scaleX(0);
+  transition: transform 300ms var(--ease);
+}
+.reach a:is(:hover, :focus-visible) { color: var(--text); }
+.reach a:is(:hover, :focus-visible) svg { fill: var(--led); }
+.reach a:is(:hover, :focus-visible) .tag::after { transform: none; }
 
 /* Smaller screens */
 
