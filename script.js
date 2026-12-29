@@ -170,3 +170,115 @@ function splitClosingLine() {
 }
 
 splitClosingLine();
+
+// The logos. The list is copied once so the row can loop without a gap, and
+// dragging moves the same animation backwards or forwards.
+function startLogos() {
+  const box = $("logos");
+  const reel = $("reel");
+  const toggle = $("logos-toggle");
+
+  const strip = document.createElement("div");
+  strip.className = "strip";
+  const list = reel.querySelector("ul");
+  const copy = list.cloneNode(true);
+  copy.setAttribute("aria-hidden", "true");
+  reel.append(strip);
+  strip.append(list, copy);
+  box.classList.add("moving");
+
+  toggle.addEventListener("click", () => {
+    toggle.textContent = box.classList.toggle("paused") ? "Play" : "Pause";
+  });
+
+  let lastX = 0;
+  reel.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    lastX = event.clientX;
+    box.classList.add("held");
+    reel.setPointerCapture(event.pointerId);
+  });
+  reel.addEventListener("pointermove", (event) => {
+    const [slide] = strip.getAnimations();
+    if (!box.classList.contains("held") || !slide) return;
+    const loop = slide.effect.getTiming().duration;
+    const moved = ((lastX - event.clientX) / list.offsetWidth) * loop;
+    // Stay between 0 and one full loop, whichever way it is dragged
+    slide.currentTime = (((slide.currentTime + moved) % loop) + loop) % loop;
+    lastX = event.clientX;
+  });
+  for (const end of ["pointerup", "pointercancel"]) {
+    reel.addEventListener(end, () => box.classList.remove("held"));
+  }
+}
+
+startLogos();
+
+// GitHub contributions. A daily GitHub Action saves the newest numbers on the
+// "data" branch. If that can't be reached, the copy stored with the site is used,
+// and if both fail the graph stays hidden.
+const CONTRIBUTIONS = [
+  "https://raw.githubusercontent.com/issahtiyum/issahtiyum.github.io/data/contributions.json",
+  "contributions.json",
+];
+
+async function loadContributions() {
+  for (const url of CONTRIBUTIONS) {
+    try {
+      const reply = await fetch(url);
+      if (reply.ok) return await reply.json();
+    } catch {
+      // Offline or blocked, so try the next one
+    }
+  }
+  return null;
+}
+
+function drawContributions({ from, to, total, counts, levels }) {
+  // Dates are days, not moments, so everything stays in UTC
+  const show = (date, options) => date.toLocaleDateString("en-GB", { timeZone: "UTC", ...options });
+  const full = { day: "numeric", month: "short", year: "numeric" };
+  const start = new Date(from);
+  const offset = start.getUTCDay();
+  const cells = [];
+  const months = [];
+
+  const days = counts.map((count, i) => {
+    const date = new Date(start);
+    date.setUTCDate(start.getUTCDate() + i);
+    const week = Math.floor((i + offset) / 7);
+    cells.push(`<i data-day="${i}" data-level="${levels[i]}" style="grid-area:${((i + offset) % 7) + 2}/${week + 2}"></i>`);
+
+    const month = show(date, { month: "long", year: "numeric" });
+    if (months.at(-1)?.name !== month) months.push({ name: month, short: show(date, { month: "short" }), week, count: 0 });
+    months.at(-1).count += count;
+    return { count, date: show(date, full) };
+  });
+
+  // Name a month above its first week, if there's room before the next name or the edge
+  const weeks = Math.ceil((counts.length + offset) / 7);
+  const names = months
+    .filter((month, i) => (months[i + 1]?.week ?? weeks) - month.week > 2)
+    .map((month) => `<span style="grid-area:1/${month.week + 2}">${month.short}</span>`);
+  const weekdays = ["Mon", "Wed", "Fri"].map((name, i) => `<span class="weekday" style="grid-area:${i * 2 + 3}/1">${name}</span>`);
+
+  const grid = $("activity-days");
+  const note = $("activity-note");
+  grid.style.setProperty("--weeks", weeks);
+  grid.innerHTML = names.join("") + weekdays.join("") + cells.join("");
+  grid.setAttribute("aria-label", `${total} contributions in the last year. ${months.map((m) => `${m.name}: ${m.count}`).join(", ")}.`);
+  $("activity-date").textContent = `Up to ${show(new Date(to), full)}`;
+  $("activity").hidden = false;
+
+  // Pointing at a day shows its number beside the heading
+  grid.addEventListener("pointerover", (event) => {
+    const day = days[event.target.dataset.day];
+    note.textContent = day ? `${day.count} on ${day.date}` : "";
+  });
+  grid.addEventListener("pointerleave", () => { note.textContent = ""; });
+
+  // Where the year doesn't fit, start at the newest weeks
+  $("activity-scroll").scrollLeft = grid.scrollWidth;
+}
+
+loadContributions().then((data) => data && drawContributions(data));

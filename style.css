@@ -1,19 +1,80 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
 
   --page: #eef0f1;
   --raised: #f9fafa;
+  --raised-hover: #fff;
   --text: #15181a;
   --secondary: #434a4f;
   --muted: #5f676c;
   --line: rgb(21 24 26 / 0.12);
 
+  /* Strong buttons: the text colour, with this on top */
+  --strong-hover: #2d3337;
+  --on-strong: #fff;
+
   /* The red of the circuit's LED digits */
   --led: #ff4a3d;
   --led-ink: #b3261e;
 
+  /* The microwave's body */
+  --body-top: #fff;
+  --body-bottom: #e3e7e9;
+  --body-shine: #fff;
+  --door: #e9edee;
+  --handle-light: #fff;
+  --handle-shade: #b9c1c5;
+  --key: #fbfcfc;
+  --key-hover: #eceff0;
+  --feet: #23282b;
+  --lamp-off: #aab2b6;
+  --lamp-text: #5f676c;
+
+  /* Contributions, from none to most */
+  --day-0: #f3d6d2;
+  --day-1: #ec8d81;
+  --day-2: #e35a4e;
+  --day-3: #c92f28;
+  --day-4: #8f1a16;
+
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --edge: clamp(20px, 4vw, 40px);
+}
+
+/* Dark mode follows the device. Only the colours above change */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #131618;
+    --raised: #1c2023;
+    --raised-hover: #262b2f;
+    --text: #eceff0;
+    --secondary: #b6bec2;
+    --muted: #929b9f;
+    --line: rgb(236 239 240 / 0.14);
+
+    --strong-hover: #fff;
+    --on-strong: #15181a;
+    --led-ink: #ff6a5e;
+
+    --body-top: #3a4146;
+    --body-bottom: #262b2f;
+    --body-shine: #4d555a;
+    --door: #30363a;
+    --handle-light: #8b9498;
+    --handle-shade: #4d555a;
+    --key: #3d4449;
+    --key-hover: #495156;
+    --feet: #08090a;
+    --lamp-off: #7b858a;
+    --lamp-text: #b6bec2;
+
+    /* Unlit to fully lit, like the microwave's display */
+    --day-0: #2b1514;
+    --day-1: #86322b;
+    --day-2: #a93a30;
+    --day-3: #d44338;
+    --day-4: var(--led);
+  }
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -46,7 +107,7 @@ img, svg { display: block; }
   padding: 8px 16px;
   border-radius: 8px;
   background: var(--text);
-  color: #fff;
+  color: var(--on-strong);
 }
 .skip:focus { top: 16px; }
 
@@ -131,10 +192,10 @@ h1 {
   text-decoration: none;
   transition: background-color 150ms var(--ease), transform 150ms var(--ease);
 }
-.button:hover { background: #fff; }
+.button:hover { background: var(--raised-hover); }
 .button:active { transform: scale(0.98); }
-.button.primary { background: var(--text); box-shadow: none; color: #fff; }
-.button.primary:hover { background: #2d3337; }
+.button.primary { background: var(--text); box-shadow: none; color: var(--on-strong); }
+.button.primary:hover { background: var(--strong-hover); }
 
 /* Microwave */
 
@@ -145,10 +206,10 @@ h1 {
   gap: 16px;
   padding: 16px;
   border-radius: 20px;
-  background: linear-gradient(#ffffff, #e3e7e9);
+  background: linear-gradient(var(--body-top), var(--body-bottom));
   box-shadow:
     inset 0 0 0 1px rgb(21 24 26 / 0.1),
-    inset 0 2px 0 #fff,
+    inset 0 2px 0 var(--body-shine),
     0 24px 40px -16px rgb(21 24 26 / 0.28),
     0 4px 8px rgb(21 24 26 / 0.06);
 }
@@ -162,7 +223,7 @@ h1 {
   width: 48px;
   height: 16px;
   border-radius: 0 0 6px 6px;
-  background: #23282b;
+  background: var(--feet);
 }
 .oven::before { left: 40px; }
 .oven::after { right: 40px; }
@@ -221,7 +282,7 @@ h1 {
   background:
     radial-gradient(circle, rgb(6 8 9 / 0.55) 1px, transparent 1.5px) 0 0 / 6px 6px,
     rgb(13 15 16 / 0.62);
-  box-shadow: 0 0 0 80px #e9edee, inset 0 0 0 1px rgb(0 0 0 / 0.4);
+  box-shadow: 0 0 0 80px var(--door), inset 0 0 0 1px rgb(0 0 0 / 0.4);
 }
 
 .handle {
@@ -231,7 +292,7 @@ h1 {
   right: 20px;
   width: 16px;
   border-radius: 8px;
-  background: linear-gradient(to right, #ffffff, #b9c1c5);
+  background: linear-gradient(to right, var(--handle-light), var(--handle-shade));
   box-shadow: 0 2px 6px rgb(21 24 26 / 0.3), inset 0 0 0 1px rgb(21 24 26 / 0.12);
 }
 
@@ -257,7 +318,7 @@ h1 {
   display: flex;
   gap: 16px;
   margin-top: 12px;
-  color: var(--muted);
+  color: var(--lamp-text);
   font-size: 13px;
   line-height: 20px;
 }
@@ -267,7 +328,7 @@ h1 {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #aab2b6;
+  background: var(--lamp-off);
   transition: background-color 150ms var(--ease);
 }
 .lamp.on { color: var(--text); }
@@ -285,7 +346,7 @@ h1 {
   padding: 0;
   border: 0;
   border-radius: 8px;
-  background: #fbfcfc;
+  background: var(--key);
   box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgb(21 24 26 / 0.08);
   color: var(--text);
   font-family: inherit;
@@ -294,10 +355,10 @@ h1 {
   cursor: pointer;
   transition: background-color 150ms var(--ease), transform 150ms var(--ease);
 }
-.keys button:hover { background: #eceff0; }
+.keys button:hover { background: var(--key-hover); }
 .keys button:active { transform: scale(0.97); }
-.keys .start { background: var(--text); color: #fff; }
-.keys .start:hover { background: #2d3337; }
+.keys .start { background: var(--text); color: var(--on-strong); }
+.keys .start:hover { background: var(--strong-hover); }
 .keys .wide { grid-column: 1 / -1; height: 52px; }
 
 .caption {
@@ -399,10 +460,93 @@ dt { color: var(--muted); }
   border-top: 1px solid var(--line);
 }
 .about { grid-template-columns: 144px minmax(0, 1fr) minmax(0, 1fr); }
-.about-text { display: grid; gap: 16px; }
-.about-text .links { margin-top: 8px; }
-.tools { align-content: start; margin-top: 0; }
-.tools div { grid-template-columns: 88px minmax(0, 1fr); }
+.about-text { display: grid; grid-template-columns: subgrid; grid-column: 2 / -1; gap: 16px 64px; }
+.about-text .links { grid-column: 2; margin-top: 0; }
+
+/* Logos. A plain wrapped list, unless the script runs and motion is welcome */
+.logos { grid-column: 1 / -1; margin-top: 24px; }
+.row-head p { color: var(--secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.row-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 40px; }
+.row-head h3 { font-size: 16px; line-height: 24px; }
+.row-head button {
+  display: none;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--secondary);
+  font: inherit;
+  cursor: pointer;
+  transition: color 150ms var(--ease);
+}
+.row-head button:hover { color: var(--text); }
+
+.reel { margin-top: 16px; overflow: hidden; }
+.reel ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 32px 0; padding: 0; list-style: none; }
+.reel ul + ul { display: none; }
+.reel li {
+  display: grid;
+  grid-template-rows: 48px 20px;
+  gap: 12px;
+  place-items: center;
+  color: var(--secondary);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.reel img { pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .moving .row-head button { display: block; }
+  .moving .reel {
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 min(64px, 8%) calc(100% - min(64px, 8%)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 min(64px, 8%) calc(100% - min(64px, 8%)), transparent);
+  }
+  /* Two copies side by side: sliding by exactly one copy looks endless */
+  .moving .strip { display: flex; width: max-content; animation: slide 48s linear infinite; }
+  .moving .reel ul, .moving .reel ul + ul { display: flex; gap: 0; }
+  .moving .reel li { min-width: 144px; padding-inline: 16px; }
+  .paused .strip, .held .strip { animation-play-state: paused; }
+  .held .reel { cursor: grabbing; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .moving .reel:hover .strip { animation-play-state: paused; }
+}
+@keyframes slide { to { transform: translateX(-50%); } }
+
+/* Contributions: deeper red for busier days, or brighter red in dark mode */
+.activity { grid-column: 1 / -1; margin-top: 24px; }
+.activity-panel {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.activity-scroll { overflow-x: auto; margin: -2px; padding: 2px; scrollbar-width: none; }
+.activity-scroll::-webkit-scrollbar { display: none; }
+.activity-days {
+  display: grid;
+  grid-template-columns: 28px repeat(var(--weeks), minmax(12px, 1fr));
+  gap: 4px;
+  min-width: calc(28px + var(--weeks) * 16px);
+}
+.activity-days span { white-space: nowrap; }
+.activity-days .weekday { align-self: center; line-height: 12px; }
+.activity-panel i { display: block; aspect-ratio: 1; border-radius: 2px; background: var(--day-0); }
+.activity-panel [data-level="1"] { background: var(--day-1); }
+.activity-panel [data-level="2"] { background: var(--day-2); }
+.activity-panel [data-level="3"] { background: var(--day-3); }
+.activity-panel [data-level="4"] { background: var(--day-4); }
+.activity-days i:hover { outline: 2px solid var(--text); }
+.activity-key { display: flex; justify-content: space-between; gap: 16px; margin-top: 16px; }
+.activity-scale { display: flex; align-items: center; gap: 4px; }
+.activity-scale i { width: 12px; }
+.activity-scale i:first-of-type { margin-left: 4px; }
+.activity-scale i:last-of-type { margin-right: 4px; }
 
 .contact { gap: 0; padding-bottom: 96px; container-type: inline-size; }
 
@@ -440,6 +584,8 @@ dt { color: var(--muted); }
   .project { padding-block: 40px 48px; }
   .pair { gap: 40px; padding-block: 40px 48px; }
   .about { grid-template-columns: minmax(0, 1fr); }
+  .about-text { grid-template-columns: minmax(0, 1fr); grid-column: 1; }
+  .about-text .links { grid-column: 1; margin-top: 8px; }
 }
 
 @media (max-width: 640px) {
@@ -456,6 +602,7 @@ dt { color: var(--muted); }
   .digit { width: 20px; height: 36px; }
   .lamps { gap: 12px; }
   .caption { flex-direction: column; gap: 16px; }
+  .moving .reel li { min-width: 104px; padding-inline: 12px; }
   .contact { padding-bottom: 64px; }
   .closing { font-size: 15.4cqi; line-height: 1.16; white-space: normal; }
 }
