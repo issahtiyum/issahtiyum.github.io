@@ -1,0 +1,54 @@
+# Keeps the contributions graph on the site up to date.
+#
+# Once a day this asks GitHub for the last year of public contributions and
+# saves the answer as the only file on a branch called "data". The page reads
+# that file. main is never touched, so there are no robot commits to pull.
+
+name: Contributions
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Ask GitHub for the last year
+        run: |
+          gh api graphql -f login="$GITHUB_REPOSITORY_OWNER" -f query='
+            query ($login: String!) {
+              user(login: $login) {
+                contributionsCollection {
+                  contributionCalendar {
+                    totalContributions
+                    weeks { contributionDays { date contributionCount contributionLevel } }
+                  }
+                }
+              }
+            }' --jq '
+            {NONE: "0", FIRST_QUARTILE: "1", SECOND_QUARTILE: "2", THIRD_QUARTILE: "3", FOURTH_QUARTILE: "4"} as $level
+            | .data.user.contributionsCollection.contributionCalendar
+            | [.weeks[].contributionDays[]] as $days
+            | {
+                from: $days[0].date,
+                to: $days[-1].date,
+                total: .totalContributions,
+                counts: [$days[].contributionCount],
+                levels: ([$days[] | $level[.contributionLevel]] | join(""))
+              }' > contributions.json
+          jq -e '(.counts | length) > 300 and (.levels | length) == (.counts | length)' contributions.json
+
+      - name: Save it on the data branch
+        run: |
+          git init --quiet --initial-branch=data
+          git add contributions.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet --message="Contributions up to $(jq -r .to contributions.json)"
+          git push --quiet --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" data
