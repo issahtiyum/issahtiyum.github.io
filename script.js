@@ -214,24 +214,44 @@ function startLogos() {
 
 startLogos();
 
-// GitHub contributions. A GitHub Action saves the newest numbers on the
-// "data" branch every three hours. If that can't be reached, the copy stored
-// with the site is used, and if both fail the graph stays hidden.
-const CONTRIBUTIONS = [
+// GitHub contributions. A saved copy shows first, then fresh numbers replace it.
+// Fresh ones come from a public service that reads the graph on the GitHub
+// profile, at most an hour behind. The saved copy is the one a GitHub Action
+// puts on the "data" branch, or else the one stored with the site. If nothing
+// can be reached the graph stays hidden.
+const FRESH = "https://github-contributions-api.jogruber.de/v4/issahtiyum?y=last";
+const SAVED = [
   "https://raw.githubusercontent.com/issahtiyum/issahtiyum.github.io/data/contributions.json",
   "contributions.json",
 ];
 
-async function loadContributions() {
-  for (const url of CONTRIBUTIONS) {
-    try {
-      const reply = await fetch(url);
-      if (reply.ok) return await reply.json();
-    } catch {
-      // Offline or blocked, so try the next one
-    }
+async function getJson(url) {
+  try {
+    const reply = await fetch(url);
+    return reply.ok ? await reply.json() : null;
+  } catch {
+    return null; // Offline or blocked
+  }
+}
+
+async function loadSaved() {
+  for (const url of SAVED) {
+    const data = await getJson(url);
+    if (data) return data;
   }
   return null;
+}
+
+async function loadFresh() {
+  const days = (await getJson(FRESH))?.contributions;
+  if (!(days?.length > 300)) return null;
+  return {
+    from: days[0].date,
+    to: days.at(-1).date,
+    total: days.reduce((sum, day) => sum + day.count, 0),
+    counts: days.map((day) => day.count),
+    levels: days.map((day) => day.level).join(""),
+  };
 }
 
 function drawContributions({ from, to, total, counts, levels }) {
@@ -264,6 +284,9 @@ function drawContributions({ from, to, total, counts, levels }) {
 
   const grid = $("activity-days");
   const note = $("activity-note");
+  const scroll = $("activity-scroll");
+  // True the first time, and later unless someone has scrolled back
+  const atNewest = scroll.scrollLeft + scroll.clientWidth >= scroll.scrollWidth - 1;
   grid.style.setProperty("--weeks", weeks);
   grid.innerHTML = names.join("") + weekdays.join("") + cells.join("");
   grid.setAttribute("aria-label", `${total} contributions in the last year. ${months.map((m) => `${m.name}: ${m.count}`).join(", ")}.`);
@@ -271,14 +294,20 @@ function drawContributions({ from, to, total, counts, levels }) {
   $("activity").hidden = false;
 
   // Pointing at a day shows its number beside the heading
-  grid.addEventListener("pointerover", (event) => {
+  grid.onpointerover = (event) => {
     const day = days[event.target.dataset.day];
     note.textContent = day ? `${day.count} on ${day.date}` : "";
-  });
-  grid.addEventListener("pointerleave", () => { note.textContent = ""; });
+  };
+  grid.onpointerleave = () => { note.textContent = ""; };
 
   // Where the year doesn't fit, start at the newest weeks
-  $("activity-scroll").scrollLeft = grid.scrollWidth;
+  if (atNewest) scroll.scrollLeft = scroll.scrollWidth;
 }
 
-loadContributions().then((data) => data && drawContributions(data));
+let shown = null;
+loadSaved().then((data) => {
+  if (data && !shown) drawContributions((shown = data));
+});
+loadFresh().then((data) => {
+  if (data && !(shown?.to > data.to)) drawContributions((shown = data));
+});
