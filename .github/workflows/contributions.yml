@@ -1,14 +1,16 @@
 # Keeps the contributions graph on the site up to date.
 #
-# Once a day this asks GitHub for the last year of public contributions and
+# Every three hours this asks GitHub for the last year of public contributions and
 # saves the answer as the only file on a branch called "data". The page reads
 # that file. main is never touched, so there are no robot commits to pull.
+#
+# Once a day would be enough, but GitHub skips scheduled runs when it is busy.
 
 name: Contributions
 
 on:
   schedule:
-    - cron: "17 3 * * *"
+    - cron: "17 */3 * * *"
   workflow_dispatch:
 
 permissions:

@@ -214,9 +214,9 @@ function startLogos() {
 
 startLogos();
 
-// GitHub contributions. A daily GitHub Action saves the newest numbers on the
-// "data" branch. If that can't be reached, the copy stored with the site is used,
-// and if both fail the graph stays hidden.
+// GitHub contributions. A GitHub Action saves the newest numbers on the
+// "data" branch every three hours. If that can't be reached, the copy stored
+// with the site is used, and if both fail the graph stays hidden.
 const CONTRIBUTIONS = [
   "https://raw.githubusercontent.com/issahtiyum/issahtiyum.github.io/data/contributions.json",
   "contributions.json",
