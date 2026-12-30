@@ -605,6 +605,14 @@ dt { color: var(--muted); }
 .reach a:is(:hover, :focus-visible) svg { fill: var(--led); }
 .reach a:is(:hover, :focus-visible) .tag::after { transform: none; }
 
+/* Squircle buttons. The curve hugs the corner more than a plain radius does, so
+   it needs a bigger number. Older browsers keep the plain rounded corners */
+@supports (corner-shape: squircle) {
+  .button, .keys button { corner-shape: squircle; }
+  .button { border-radius: 18px; }
+  .keys button { border-radius: 20px; }
+}
+
 /* Smaller screens */
 
 @media (max-width: 960px) {
